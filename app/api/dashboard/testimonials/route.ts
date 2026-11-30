@@ -1,9 +1,9 @@
 import {
   errorResponse,
   failureResponse,
-  isAuthorizedModerationRequest,
   successResponse,
 } from "@/lib/api-response";
+import { isAuthorizedModerationRequest } from "@/lib/moderation-auth";
 import { getPendingTestimonials } from "@/services/testimonials";
 
 export async function GET(request: Request) {
