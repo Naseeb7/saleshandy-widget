@@ -98,13 +98,13 @@ export async function submitTestimonial(
   }
 }
 
-export async function getPendingTestimonials(): Promise<
+export async function getPendingTestimonials(apiKey: string): Promise<
   DashboardTestimonial[]
 > {
   let response: Response;
 
   try {
-    response = await fetch("/api/dashboard/testimonials");
+    response = await fetch("/api/dashboard/testimonials", {\n      headers: { Authorization: `Bearer ${apiKey}` },\n    });
   } catch {
     throw new Error(DASHBOARD_FETCH_ERROR);
   }
