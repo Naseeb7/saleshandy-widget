@@ -104,7 +104,9 @@ export async function getPendingTestimonials(apiKey: string): Promise<
   let response: Response;
 
   try {
-    response = await fetch("/api/dashboard/testimonials", {\n      headers: { Authorization: `Bearer ${apiKey}` },\n    });
+    response = await fetch("/api/dashboard/testimonials", {
+      headers: { Authorization: `Bearer ${apiKey}` },
+    });
   } catch {
     throw new Error(DASHBOARD_FETCH_ERROR);
   }
@@ -126,13 +128,17 @@ export async function getPendingTestimonials(apiKey: string): Promise<
 export async function moderateTestimonial(
   id: string,
   status: ModerationAction,
+  apiKey: string,
 ): Promise<void> {
   let response: Response;
 
   try {
     response = await fetch(`/api/testimonials/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify({ status }),
     });
   } catch {
