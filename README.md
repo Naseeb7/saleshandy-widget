@@ -213,7 +213,7 @@ After importing the collection, update the `base_url` collection variable to poi
 - Local development: `http://localhost:3000`
 - Deployed application: `https://saleshandy-widget.vercel.app/`
 
-For the moderation endpoint, set the `testimonial_id` collection variable to the ID of an existing testimonial before sending the request.
+For moderation requests, set the `moderation_api_key` collection variable to the same secret configured as `MODERATION_API_KEY`. For the approve/reject request, also set `testimonial_id` to the ID of an existing testimonial.
 
 ---
 
@@ -302,7 +302,7 @@ Before deployment, the project was verified using:
 ## Future Improvements
 
 - Pagination for larger testimonial collections
-- Authentication and role-based moderation access
+- Multi-user authentication and role-based moderation access
 - AI-assisted moderation and spam detection
 - Analytics and engagement reporting
 - Widget customization beyond accent color (if required)
