@@ -132,7 +132,8 @@ npm run start
 | Variable               | Required         | Description                                                          |
 | ---------------------- | ---------------- | -------------------------------------------------------------------- |
 | `MONGODB_URI`          | Yes              | MongoDB Atlas connection string                                      |
-| `REJECT_TTL_DAYS`      | Yes              | Number of days rejected testimonials remain before automatic cleanup |\n| `MODERATION_API_KEY`   | Yes              | Secret key required to access pending testimonials and moderation actions |
+| `REJECT_TTL_DAYS`      | Yes              | Number of days rejected testimonials remain before automatic cleanup |
+| `MODERATION_API_KEY`   | Yes              | Secret key required to access pending testimonials and moderation actions |
 | `NEXT_PUBLIC_SITE_URL` | Yes (Production) | Public application URL used for canonical metadata, sitemap, and SEO |
 
 For local development:
@@ -191,7 +192,13 @@ Available endpoints:
 
 ---
 
-## Moderation Access\n\nThe moderation dashboard at `/dashboard` prompts for the `MODERATION_API_KEY`. The key is sent in the `Authorization: Bearer` header and is checked on the server before pending testimonials can be read or their status can be changed. The key is kept only in the dashboard's in-memory state and is cleared when the page is refreshed or the user signs out.\n\nRequests without a valid key receive an HTTP `401 Unauthorized` response. The public testimonial submission and approved-testimonial endpoints remain public.\n\n## API Testing
+## Moderation Access
+
+The moderation dashboard at `/dashboard` prompts for the `MODERATION_API_KEY`. The key is sent in the `Authorization: Bearer` header and is checked on the server before pending testimonials can be read or their status can be changed. The key is kept only in the dashboard's in-memory state and is cleared when the page is refreshed or the user signs out.
+
+Requests without a valid key receive an HTTP `401 Unauthorized` response. The public testimonial submission and approved-testimonial endpoints remain public.
+
+## API Testing
 
 A ready-to-use Postman collection is included for testing the API independently of the UI.
 
