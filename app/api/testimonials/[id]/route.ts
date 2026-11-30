@@ -1,9 +1,9 @@
 import {
   errorResponse,
   failureResponse,
-  isAuthorizedModerationRequest,
   successResponse,
 } from "@/lib/api-response";
+import { isAuthorizedModerationRequest } from "@/lib/moderation-auth";
 import { validateTestimonialStatusUpdate } from "@/lib/validators/testimonial";
 import { updateTestimonialStatus } from "@/services/testimonials";
 
