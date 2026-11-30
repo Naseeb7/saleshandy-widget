@@ -1,4 +1,9 @@
-import { errorResponse, failureResponse, successResponse } from "@/lib/api-response";
+import {
+  errorResponse,
+  failureResponse,
+  isAuthorizedModerationRequest,
+  successResponse,
+} from "@/lib/api-response";
 import { validateTestimonialStatusUpdate } from "@/lib/validators/testimonial";
 import { updateTestimonialStatus } from "@/services/testimonials";
 
@@ -6,6 +11,10 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  if (!isAuthorizedModerationRequest(request)) {
+    return failureResponse("Unauthorized", 401);
+  }
+
   try {
     const { id } = await params;
     const validation = validateTestimonialStatusUpdate(await request.json());
