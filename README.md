@@ -1,6 +1,8 @@
 # Saleshandy Testimonials
 
-Saleshandy Testimonials is a full-stack testimonial platform for collecting, reviewing, and publishing customer feedback. It supports the complete testimonial lifecycle:
+A full-stack product project exploring how teams can collect, moderate, and showcase customer feedback through one simple workflow.
+
+The application supports the complete testimonial lifecycle:
 
 1. A visitor submits a testimonial.
 2. The testimonial is stored as **Pending** in MongoDB.
@@ -300,6 +302,6 @@ Before deployment, the project was verified using:
 
 ---
 
-## License
+## Project Notes
 
-This project was developed as part of the **Saleshandy SDE-1 Take-Home Assignment**.
+Saleshandy Testimonials is maintained as an independent portfolio project. The focus is on the product workflow, API design, data handling, and a lightweight embeddable experience.
