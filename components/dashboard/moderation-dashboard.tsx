@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 
 import { DashboardList } from "@/components/dashboard/dashboard-list";
 import { EmptyState } from "@/components/dashboard/empty-state";
@@ -43,7 +43,9 @@ function LoadingState() {
 
 export function ModerationDashboard() {
   const [testimonials, setTestimonials] = useState<DashboardTestimonial[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [apiKey, setApiKey] = useState("");
+  const [keyInput, setKeyInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
@@ -54,21 +56,37 @@ export function ModerationDashboard() {
     setError("");
 
     try {
-      setTestimonials(await getPendingTestimonials());
+      setTestimonials(await getPendingTestimonials(apiKey));
     } catch (loadError) {
       setError(getErrorMessage(loadError, FETCH_ERROR));
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [apiKey]);
 
-  useEffect(() => {
-    const loadTimer = window.setTimeout(() => {
-      void loadTestimonials();
-    }, 0);
+  async function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsLoading(true);
+    setError("");
 
-    return () => window.clearTimeout(loadTimer);
-  }, [loadTestimonials]);
+    try {
+      const pending = await getPendingTestimonials(keyInput.trim());
+      setApiKey(keyInput.trim());
+      setTestimonials(pending);
+      setKeyInput("");
+    } catch (loginError) {
+      setError(getErrorMessage(loginError, "Invalid moderation key."));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function handleLogout() {
+    setApiKey("");
+    setTestimonials([]);
+    setError("");
+    setFeedback(null);
+  }
 
   async function handleModeration(id: string, status: ModerationAction) {
     if (processingIdsRef.current.has(id)) {
@@ -80,7 +98,7 @@ export function ModerationDashboard() {
     setFeedback(null);
 
     try {
-      await moderateTestimonial(id, status);
+      await moderateTestimonial(id, status, apiKey);
       setTestimonials((current) =>
         current.filter((testimonial) => testimonial.id !== id),
       );
@@ -109,19 +127,54 @@ export function ModerationDashboard() {
     return <LoadingState />;
   }
 
+  if (!apiKey) {
+    return (
+      <form className="mx-auto flex w-full max-w-md flex-col gap-4" onSubmit={handleLogin}>
+        <div className="flex flex-col gap-2">
+          <label className="text-sm font-medium text-text-primary" htmlFor="moderation-key">
+            Moderation key
+          </label>
+          <input
+            autoComplete="current-password"
+            className="h-11 rounded-lg border border-default bg-background px-3 text-sm text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            id="moderation-key"
+            onChange={(event) => setKeyInput(event.target.value)}
+            required
+            type="password"
+            value={keyInput}
+          />
+        </div>
+        {error ? <Alert variant="danger">{error}</Alert> : null}
+        <Button disabled={!keyInput.trim()} type="submit">
+          Open moderation dashboard
+        </Button>
+      </form>
+    );
+  }
+
   if (error) {
     return (
       <div className="flex flex-col items-center gap-4 py-12">
         <Alert variant="danger">{error}</Alert>
-        <Button onClick={() => void loadTestimonials()} type="button" variant="secondary">
-          Retry
-        </Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button onClick={() => void loadTestimonials()} type="button" variant="secondary">
+            Retry
+          </Button>
+          <Button onClick={handleLogout} type="button" variant="ghost">
+            Sign out
+          </Button>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-6">
+      <div className="flex justify-end">
+        <Button onClick={handleLogout} type="button" variant="ghost">
+          Sign out
+        </Button>
+      </div>
       {feedback ? <Alert variant={feedback.variant}>{feedback.message}</Alert> : null}
       {testimonials.length > 0 ? (
         <DashboardList
