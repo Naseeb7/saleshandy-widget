@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "node:crypto";
 import mongoose from "mongoose";
 
 import { AppError } from "@/lib/errors";
@@ -25,4 +26,25 @@ export function errorResponse(error: unknown): Response {
 
   console.error(error);
   return failureResponse("Internal server error", 500);
+}
+
+export function isAuthorizedModerationRequest(request: Request): boolean {
+  const configuredKey = process.env.MODERATION_API_KEY;
+
+  if (!configuredKey) {
+    return false;
+  }
+
+  const authorization = request.headers.get("authorization");
+  const suppliedKey = authorization?.startsWith("Bearer ")
+    ? authorization.slice("Bearer ".length)
+    : "";
+
+  const expected = Buffer.from(configuredKey);
+  const supplied = Buffer.from(suppliedKey);
+
+  return (
+    supplied.length === expected.length &&
+    timingSafeEqual(supplied, expected)
+  );
 }
